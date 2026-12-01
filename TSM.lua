@@ -575,7 +575,7 @@ API.RegisterExtension({
         local below = kit.Title(page, L["EXT_NAME"], L["SETTINGS_HINT"])
         local choice = kit.Choice(page, L["OPT_SOURCE"], SourceChoices(), Source,
             function(value) SetSource(value, true) end, L["OPT_SOURCE_TIP"], DEFAULT_SOURCE)
-        choice:SetPoint("TOPLEFT", below, "BOTTOMLEFT", 0, -8)
+        choice:SetPoint("TOPLEFT", below, "BOTTOMLEFT", -8, -8)   -- its label under the title's first letter
         below = choice
         local opts = FilterOptions()
         for i = 1, #opts do
