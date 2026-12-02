@@ -490,4 +490,44 @@ function tests.olderEasyFind_noNotesHooks()
     H.assertEq(#w.api.bad, 0)
 end
 
+-- ==== the sources page ======================================================
+
+function tests.sources_auctionsLowestAndMarket()
+    local w = H.load({ minor = 13 }):login()
+    local rows = w:sources(2589)
+    H.assertEq(#rows, 2, "listed, then market")
+    H.assertEq(rows[1].name, "12 auctions listed", "how many")
+    H.assertEq(rows[1].note, "From 99c", "from what")
+    H.assertNil(rows[1].icon, "the listing: TSM's icon alone")
+    H.assertEq(rows[2].name, "Market value 120c", "market value")
+    H.assertEq(rows[2].icon, "Interface\\Icons\\INV_Misc_Coin_01", "a coin at the right")
+end
+
+function tests.sources_marketOnly_whenNoneListed()
+    local w = H.load({ minor = 13 }):login()
+    local rows = w:sources(2592)
+    H.assertEq(#rows, 1, "one row")
+    H.assertEq(rows[1].name, "Market value 300c")
+end
+
+function tests.sources_unknownItem_noSection()
+    local w = H.load({ minor = 13 }):login()
+    H.assertNil(w:sources(2835), "nothing")
+end
+
+-- Text lines came in MINOR 13: an older page gets no section.
+function tests.sources_olderEasyFind_noSection()
+    local w = H.load({ minor = 12 }):login()
+    H.assertNil(w.api.itemSources.tsm)
+end
+
+-- A count of auctions is no money: never a Notes price.
+function tests.notesPrices_noAuctionCount()
+    local w = H.load({ minor = 7 }):login()
+    w.tsm.sources.DBNumAuctions = "AuctionDB - Number of Auctions"
+    for _, kind in ipairs(w.api.priceSources.tsm.sources()) do
+        H.assertTrue(kind.key ~= "dbnumauctions", "no count among the prices")
+    end
+end
+
 return H.runSuite("TSM", tests)

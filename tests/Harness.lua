@@ -75,7 +75,8 @@ function H.TsmData()
                     VendorSell = "Vendor Sell Price", Crafting = "Crafting Cost", MatPrice = "Material Price",
                     SaleRate = "Sale Rate" },
         prices = { dbmarket = { ["i:2589"] = 120, ["i:2592"] = 300, ["i:2770"] = 45, ["i:7005"] = 900 },
-                   dbminbuyout = { ["i:2589"] = 99 }, vendorsell = { ["i:2589"] = 13 } },
+                   dbminbuyout = { ["i:2589"] = 99 }, dbnumauctions = { ["i:2589"] = 12 },
+                   vendorsell = { ["i:2589"] = 13 } },
         bags = { ["i:2589"] = 20, ["i:2770"] = 4 }, bank = { ["i:2589"] = 5 }, mail = {}, auctions = { ["i:2589"] = 40 },
         alts = { ["i:2589"] = 7 }, altAuctions = {}, guild = { ["i:2589"] = 100 }, warbank = { ["i:2592"] = 3 },
         -- A queued enchant crafts no item: its item string is "".
@@ -307,6 +308,15 @@ local function NewAPI(w, minor, fields)
             rec.auctionSearches[id] = fn
         end
     end
+    -- An item's sources page; text lines on it came in MINOR 13.
+    rec.itemSources = {}
+    if minor >= 11 then
+        function API.RegisterItemSources(id, fn)
+            assert(rec.extensions[id], "RegisterItemSources: extension must be registered first")
+            assert(type(fn) == "function", "RegisterItemSources: fn must be a function")
+            rec.itemSources[id] = fn
+        end
+    end
     w.api = rec
     return API
 end
@@ -354,6 +364,10 @@ end
 function World:provider() return self.api.providers.tsm end
 function World:extension() return self.api.extensions.tsm end
 function World:decorator() return self.api.decorators[1] end
+function World:sources(itemID)
+    local fn = self.api.itemSources.tsm
+    return fn and fn(itemID, "Item " .. itemID)
+end
 function World:slash(msg) return self.env.SlashCmdList.EASYFINDTSM(msg) end
 
 -- The provider's rows as EasyFind keeps them: each carrying its category.

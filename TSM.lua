@@ -20,6 +20,7 @@ local KEY = "tsm"
 local CATEGORY = L["CATEGORY"]
 local TAG = "EasyFind_TSM"              -- our name in TSM's callback registries
 local ICON = "Interface\\AddOns\\EasyFind_TSM\\icon"
+local COIN_ICON = "Interface\\Icons\\INV_Misc_Coin_01"
 local DEFAULT_SOURCE = "dbmarket"
 local FALLBACK_SOURCE = "vendorsell"     -- when the chosen price has none (Era realms have no market data)
 local LOAD_RETRY, LOAD_TRIES = 2, 30    -- seconds between, and how many, waits for TSM's data
@@ -31,7 +32,7 @@ local SOURCES = { "dbmarket", "dbminbuyout", "dbhistorical", "dbrecent", "dbregi
                   "destroy", "disenchant" }
 -- TSM sources that are no money (levels, counts, rates), kept off Notes' prices.
 local NOT_MONEY = { itemquality = true, itemlevel = true, requiredlevel = true, maxstack = true,
-                    numinventory = true, numexpires = true, salerate = true, dbregionsalerate = true,
+                    numinventory = true, numexpires = true, dbnumauctions = true, salerate = true, dbregionsalerate = true,
                     dbregionsoldperday = true }
 -- Short forms players type for group words ("bs mats").
 local SHORT = { blacksmithing = "bs", jewelcrafting = "jc", leatherworking = "lw", materials = "mats",
@@ -40,6 +41,7 @@ local SHORT = { blacksmithing = "bs", jewelcrafting = "jc", leatherworking = "lw
 local C_Item, C_Timer = C_Item, C_Timer
 local GetItemInfo = C_Item.GetItemInfo or GetItemInfo
 local IsControlKeyDown, IsAltKeyDown = IsControlKeyDown, IsAltKeyDown
+local GetCoinTextureString = C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString or GetCoinTextureString
 
 -- Module state in one table (upvalue limit).
 local S = {
@@ -444,6 +446,29 @@ local function HookRows()
                                browse = function() return false end })
 end
 
+-- ==== an item's sources page ================================================
+
+local function Coins(copper)
+    if GetCoinTextureString then return GetCoinTextureString(copper) end
+    return TSM_API.FormatMoneyString(copper)
+end
+
+-- The auction house as a place to get the item: how many auctions and from
+-- what, then the market value. Nothing when TSM has neither.
+local function SourceRows(itemID)
+    local s = S.ready and ItemString(nil, itemID)
+    if not s then return nil end
+    local rows = {}
+    local count, lowest = TSM_API.GetCustomPriceValue("dbnumauctions", s), TSM_API.GetCustomPriceValue("dbminbuyout", s)
+    if count and count > 0 and lowest then
+        rows[1] = { name = sformat(L["SOURCE_LISTED_FMT"], count), note = sformat(L["SOURCE_FROM_FMT"], Coins(lowest)) }
+    end
+    local market = TSM_API.GetCustomPriceValue("dbmarket", s)
+    if market then rows[#rows + 1] = { name = sformat(L["SOURCE_MARKET_FMT"], Coins(market)), icon = COIN_ICON } end
+    if #rows > 0 then return rows end
+    return nil
+end
+
 -- ==== settings ==============================================================
 
 local function SetSource(str, quiet)
@@ -629,6 +654,8 @@ local function Start()
     C_Timer.NewTicker(PRICE_TTL, Invalidate)
     HookRows()
     HookNotes()
+    -- Text lines on the sources page came in MINOR 13.
+    if API.RegisterItemSources and (API.MINOR or 0) >= 13 then API.RegisterItemSources(KEY, SourceRows) end
     API.RefreshSearchProvider(KEY)
 end
 
