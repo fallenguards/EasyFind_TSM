@@ -5,8 +5,8 @@
 ## Version: 1.0.1
 ## X-Curse-Project-ID: 1815189
 ## IconTexture: Interface\AddOns\EasyFind\textures\SpyglassMinimap
-## Group: EasyFind_TSM
-## Category: EasyFind Extensions
+## Group: EasyFind
+## Category: UI
 ## Dependencies: EasyFind
 ## OptionalDeps: TradeSkillMaster
 ## SavedVariables: EasyFindTSMDB
