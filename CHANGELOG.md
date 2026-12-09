@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.0] - 2026-12-09
+
+- An item's sources page lists its auctions, what they came from, and its market value.
+- Settings rows line up with the title.
+
 ## [1.0.1] - 2026-11-23
 
 - Marked up to date for WoW 12.1.7, so the game no longer lists it as out of date there.
