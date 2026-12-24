@@ -67,6 +67,23 @@ function tests.settingsPage_builds()
     H.assertEq(table.concat(kinds, ","), "title,choice,checkbox,checkbox", "title, source, two switches")
 end
 
+-- With another price extension on, EasyFind's pick of whose price the rows
+-- show sits on the page too, among the dropdowns.
+function tests.settingsPage_carriesThePricePick_whenEasyFindOffersIt()
+    local w = H.load():login()
+    local kit = H.Kit()
+    function kit.RowPriceFrom()
+        local control = { kind = "pricepick" }
+        function control:SetPoint() end
+        kit.made[#kit.made + 1] = control
+        return control
+    end
+    w:extension().settings({}, kit)
+    local kinds = {}
+    for _, c in ipairs(kit.made) do kinds[#kinds + 1] = c.kind end
+    H.assertEq(table.concat(kinds, ","), "title,choice,pricepick,checkbox,checkbox")
+end
+
 function tests.noEasyFind_nothingRegistered_noError()
     local w = H.load({ api = false })
     H.assertEq(#w.frames, 0, "no frames")

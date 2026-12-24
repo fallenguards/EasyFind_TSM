@@ -669,6 +669,12 @@ API.RegisterExtension({
             function(value) SetSource(value, true) end, L["OPT_SOURCE_TIP"], DEFAULT_SOURCE)
         choice:SetPoint("TOPLEFT", below, "BOTTOMLEFT", -8, -8)   -- its label under the title's first letter
         below = choice
+        -- Another price extension on: whose price the rows show (EasyFind 5.17.0).
+        local pick = kit.RowPriceFrom and kit.RowPriceFrom(page)
+        if pick then
+            pick:SetPoint("TOPLEFT", below, "BOTTOMLEFT", 0, -4)
+            below = pick
+        end
         local opts = FilterOptions()
         if ns.Crafts and ns.Crafts.Available() then opts[#opts + 1] = Option("craftCost", L["OPT_CRAFT"]) end
         for i = 1, #opts do
