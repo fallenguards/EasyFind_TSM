@@ -14,3 +14,4 @@
 
 Locales/enUS.lua
 TSM.lua
+Crafts.lua

@@ -432,7 +432,8 @@ end
 
 -- opts: api = false (no EasyFind), minor (EasyFind's API MINOR, 5),
 -- tsm = false (TradeSkillMaster not loaded), tsmData (H.TsmData() changed),
--- strip = { names } (TSM_API functions left out), saved (EasyFindTSMDB).
+-- strip = { names } (TSM_API functions left out), saved (EasyFindTSMDB),
+-- schematics = true (a client with recipe schematics: retail, WoW Forever).
 function H.load(opts)
     opts = opts or {}
     local w = setmetatable({ printed = {}, timers = {}, frames = {}, now = 0, keys = {},
@@ -488,6 +489,9 @@ function H.load(opts)
             end
         end,
     }
+    if opts.schematics then
+        env.C_TradeSkillUI = { GetRecipeSchematic = function() error("no recipe") end }
+    end
     local tsmLoaded = opts.tsm ~= false
     env.C_AddOns = { IsAddOnLoaded = function(name) return name == "TradeSkillMaster" and tsmLoaded end }
     if tsmLoaded then

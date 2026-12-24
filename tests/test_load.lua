@@ -128,4 +128,30 @@ function tests.events_runWithoutError()
     w:advance(1200)
 end
 
+-- Recipe costs need the client's schematics (retail, WoW Forever) and
+-- EasyFind's craft slot (MINOR 21): the decorator and its switch come together.
+function tests.craftCost_decoratorAndSwitch_whereRecipeRowsCarryIt()
+    local w = H.load({ minor = 21, schematics = true }):login()
+    H.assertEq(#w.api.decorators, 2, "the price and the craft cost")
+    local craft = w.api.decorators[2]
+    H.assertTrue(craft.slot == "craft" and craft.extension == "tsm", "the craft slot, under the extension")
+    H.assertEq(table.concat(w.api.bad, "; "), "", "every field one EasyFind knows, of its type")
+    local kit = H.Kit()
+    w:extension().settings({}, kit)
+    H.assertEq(kit.made[#kit.made].label, "Craft cost on recipe rows", "its switch closes the page")
+    H.assertEq(#kit.made, 5, "title, source, three switches")
+end
+
+function tests.craftCost_olderEasyFind_orNoSchematics_noDecoratorNoSwitch()
+    for _, opts in ipairs({ { minor = 20, schematics = true }, { minor = 21 } }) do
+        local w = H.load(opts):login()
+        H.assertEq(#w.api.decorators, 1, "the price alone")
+        local kit = H.Kit()
+        w:extension().settings({}, kit)
+        for _, c in ipairs(kit.made) do
+            H.assertTrue(c.label ~= "Craft cost on recipe rows", "no switch for what the rows cannot show")
+        end
+    end
+end
+
 return H.runSuite("Load", tests)

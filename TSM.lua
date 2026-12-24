@@ -50,6 +50,7 @@ local S = {
     fallbackLabel = "",
     prices = {},          -- itemString -> copper, false for none
     vendor = {},          -- the same for FALLBACK_SOURCE
+    vendorBuy = {},       -- what a merchant asks (VENDOR_BUY)
     strings = {},         -- link or itemID -> TSM item string, false for none
     refreshPending = false,
 }
@@ -145,6 +146,8 @@ end
 local function Invalidate()
     wipe(S.prices)
     wipe(S.vendor)
+    wipe(S.vendorBuy)
+    if ns.Crafts then ns.Crafts.Forget() end
     wipe(S.strings)
     API.RefreshRowDecorations()
 end
@@ -587,6 +590,30 @@ SlashCmdList.EASYFINDTSM = function(msg)
     Print(L["USAGE"])
 end
 
+-- ==== recipe rows (Crafts.lua) ==============================================
+
+local VENDOR_BUY = "vendorbuy"
+
+-- What the chosen price says an item sells for; no vendor stand-in here.
+local function MarketPrice(itemID)
+    local s = ItemString(nil, itemID)
+    return s and Lookup(S.prices, Source(), s) or nil
+end
+
+ns.Host = {
+    KEY = KEY, DB = DB, Coins = Coins,
+    Ready = function() return S.ready end,
+    MadePrice = MarketPrice,
+    -- A reagent: the chosen price or a merchant's, the lower.
+    UnitPrice = function(itemID)
+        local s = ItemString(nil, itemID)
+        if not s then return nil end
+        local market, merchant = Lookup(S.prices, Source(), s), Lookup(S.vendorBuy, VENDOR_BUY, s)
+        if market and merchant then return math.min(market, merchant) end
+        return market or merchant
+    end,
+}
+
 -- ==== registration ==========================================================
 
 API.RegisterExtension({
@@ -603,6 +630,7 @@ API.RegisterExtension({
         choice:SetPoint("TOPLEFT", below, "BOTTOMLEFT", -8, -8)   -- its label under the title's first letter
         below = choice
         local opts = FilterOptions()
+        if ns.Crafts and ns.Crafts.Available() then opts[#opts + 1] = Option("craftCost", L["OPT_CRAFT"]) end
         for i = 1, #opts do
             local box = kit.Checkbox(page, opts[i].label, opts[i].get, opts[i].set, opts[i].tooltip)
             box:SetPoint("TOPLEFT", below, "BOTTOMLEFT", 0, -4)
@@ -653,6 +681,7 @@ local function Start()
     end
     C_Timer.NewTicker(PRICE_TTL, Invalidate)
     HookRows()
+    if ns.Crafts then ns.Crafts.Start() end
     HookNotes()
     -- Text lines on the sources page came in MINOR 13.
     if API.RegisterItemSources and (API.MINOR or 0) >= 13 then API.RegisterItemSources(KEY, SourceRows) end
