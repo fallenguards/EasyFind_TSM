@@ -200,6 +200,65 @@ function tests.decorator_pricesEasyFindsItemRows()
     H.assertNil(d.text(BagRow(2589), "item:2589"), "the switch turns them off")
 end
 
+-- TSM's bank moves: only while a bank is open, each only with something
+-- to move, through TSM's own command with the item's link.
+function tests.bankOpen_itemRowsOfferTsmsGetAndPut()
+    local w = H.load():login()
+    local d, said = w:decorator(), {}
+    w.env.SlashCmdList.TSM = function(msg) said[#said + 1] = msg end
+    local function Labels(menu)
+        local out = {}
+        for i, r in ipairs(menu or {}) do out[i] = r.label end
+        return table.concat(out, ", ")
+    end
+    H.assertEq(Labels(d.menu(BagRow(2589), "item:2589")), "Show its TSM group", "no bank open: no moves")
+    w:fire("BANKFRAME_OPENED")
+    local data = w.tsm
+    data.bags["i:2589"], data.bank["i:2589"] = 4, 0
+    H.assertEq(Labels(d.menu(BagRow(2589), "item:2589")), "Show its TSM group, Put in the bank", "none banked: no Get")
+    data.bank["i:2589"] = 20
+    local menu = d.menu(BagRow(2589), "item:2589")
+    H.assertEq(Labels(menu), "Show its TSM group, Get from the bank, Put in the bank")
+    menu[2].onClick()
+    menu[3].onClick()
+    local link = w.env.TSM_API.GetItemLink("i:2589")
+    H.assertEq(said[1], "get " .. link, "the link names that item alone")
+    H.assertEq(said[2], "put " .. link)
+    H.assertEq(Labels(w:provider().menu(w:row("Linen Cloth"))), "Get from the bank, Put in the bank", "TSM's own item rows too")
+    w:fire("BANKFRAME_CLOSED")
+    H.assertEq(Labels(d.menu(BagRow(2589), "item:2589")), "Show its TSM group", "the bank shut")
+end
+
+-- TSM takes from the open window alone: Get counts that window's stock.
+function tests.bankGet_countsTheOpenWindowAlone()
+    local w = H.load():login()
+    local d, data = w:decorator(), w.tsm
+    w.env.SlashCmdList.TSM = function() end
+    local function Has(label)
+        for _, r in ipairs(d.menu(BagRow(2589), "item:2589") or {}) do
+            if r.label == label then return true end
+        end
+        return false
+    end
+    data.bank["i:2589"], data.guild["i:2589"], data.warbank["i:2589"] = 5, 0, 0
+    w:fire("GUILDBANKFRAME_OPENED")
+    H.assertEq(Has("Get from the bank"), false, "none in the guild bank, some in the character's")
+    data.guild["i:2589"] = 100
+    H.assertEq(Has("Get from the bank"), true, "the guild bank holds it")
+    -- The bank's close arriving after the guild bank opened.
+    w:fire("BANKFRAME_CLOSED")
+    H.assertEq(Has("Put in the bank"), true, "the guild bank is still open")
+    w:fire("GUILDBANKFRAME_CLOSED")
+    H.assertEq(Has("Put in the bank"), false, "shut")
+
+    data.bank["i:2589"], data.warbank["i:2589"] = 0, 3
+    w:fire("BANKFRAME_OPENED")
+    H.assertEq(Has("Get from the bank"), false, "the character's tab: none there")
+    w.env.Enum = { BankType = { Character = 0, Account = 2 } }
+    w.env.BankPanel = { GetActiveBankType = function() return 2 end }
+    H.assertEq(Has("Get from the bank"), true, "the warband tab holds it")
+end
+
 function tests.decorator_noTooltipLines_menuShowsTheGroup()
     local w = H.load():login()
     local d = w:decorator()

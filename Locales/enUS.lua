@@ -39,6 +39,8 @@ L["HINT_LINK"] = "Link in chat"
 L["HINT_DRESS"] = "Try on"
 L["HINT_GROUP"] = "Its group"
 L["MENU_SHOW_GROUP"] = "Show its TSM group"
+L["MENU_BANK_GET"] = "Get from the bank"
+L["MENU_BANK_PUT"] = "Put in the bank"
 
 L["SOURCE_SET_FMT"] = "Price source: %s."
 L["SOURCE_BAD_FMT"] = "TSM rejects that price: %s"

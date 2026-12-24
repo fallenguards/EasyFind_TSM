@@ -35,7 +35,7 @@ globals = {
 
 -- WoW API globals (read-only)
 read_globals = {
-    "TSM_API", "ChatFrameUtil", "IsAddOnLoaded", "ITEM",
+    "TSM_API", "ChatFrameUtil", "IsAddOnLoaded", "ITEM", "BankPanel",
     "BAGSLOT", "BANK", "MAIL_LABEL", "AUCTIONS", "GUILD_BANK", "ACCOUNT_BANK_PANEL_TITLE",
     "QUESTS_LABEL", "QUEST_OBJECTIVES", "QUEST_LOG", "TRACK_QUEST", "UNTRACK_QUEST", "ABANDON_QUEST",
     "GetQuestLink", "QuestMapFrame_OpenToQuestDetails", "QuestMapQuestOptions_AbandonQuest", "GetQuestDifficultyColor",

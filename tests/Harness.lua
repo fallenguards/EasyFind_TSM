@@ -207,6 +207,7 @@ local function FakeTSM(d)
     function T.GetBagQuantity(s) return Owns(d.bags, s) end
     function T.GetBankQuantity(s) return Owns(d.bank, s) end
     function T.GetMailQuantity(s) return Owns(d.mail, s) end
+    function T.GetGuildQuantity(s) return Owns(d.guild, s) end
     function T.GetGuildTotal(s) return Owns(d.guild, s) end
     function T.GetWarbankQuantity(s) return Owns(d.warbank, s) end
     function T.GetPlayerTotals(s)
@@ -451,6 +452,7 @@ function H.load(opts)
     env.GetLocale = function() return "enUS" end
     env.CreateFrame = function() return NewFrame(w) end
     env.SlashCmdList = {}
+    env.Enum = {}
     env.C_Timer = {
         After = function(sec, fn) w.timers[#w.timers + 1] = { at = w.now + sec, fn = fn } end,
         NewTicker = function(sec, fn)

@@ -53,6 +53,7 @@ local S = {
     vendorBuy = {},       -- what a merchant asks (VENDOR_BUY)
     strings = {},         -- link or itemID -> TSM item string, false for none
     refreshPending = false,
+    bankOpen = false,     -- the bank window up: "bank", "guild" or false
 }
 
 local function DB()
@@ -398,8 +399,46 @@ local function GroupMenu(path)
     return { { kind = "action", label = L["MENU_SHOW_GROUP"], onClick = function() ShowGroup(path) end } }
 end
 
+-- How many of the item one of TSM's counts holds; nil where this TSM has no such count.
+local function Held(name, itemString)
+    local count = TSM_API[name]
+    if type(count) ~= "function" then return nil end
+    return count(itemString) or 0
+end
+
+-- TSM's count of the open window: it takes from that one alone, the
+-- warband tab as its own.
+local function OpenBankCount()
+    if S.bankOpen == "guild" then return "GetGuildQuantity" end
+    local account = Enum.BankType and Enum.BankType.Account
+    if account and BankPanel and BankPanel.GetActiveBankType and BankPanel:GetActiveBankType() == account then
+        return "GetWarbankQuantity"
+    end
+    return "GetBankQuantity"
+end
+
+-- TSM's own bank moves (/tsm get, /tsm put) while a bank is open, each
+-- only with something to move. The link names that item alone.
+local function BankRows(rows, itemString)
+    local run = SlashCmdList and SlashCmdList.TSM
+    if not (S.bankOpen and run) then return rows end
+    local link = TSM_API.GetItemLink(itemString)
+    if type(link) ~= "string" then return rows end
+    local banked = Held(OpenBankCount(), itemString) or 1
+    rows = rows or {}
+    if banked > 0 then
+        rows[#rows + 1] = { kind = "action", label = L["MENU_BANK_GET"], onClick = function() run("get " .. link) end }
+    end
+    if (Held("GetBagQuantity", itemString) or 1) > 0 then
+        rows[#rows + 1] = { kind = "action", label = L["MENU_BANK_PUT"], onClick = function() run("put " .. link) end }
+    end
+    return #rows > 0 and rows or nil
+end
+
 local function Menu(row)
-    if not (S.ready and row.kind == "queue") then return nil end
+    if not S.ready then return nil end
+    if row.kind == "item" then return BankRows(nil, row.itemString) end
+    if row.kind ~= "queue" then return nil end
     return GroupMenu(TSM_API.GetGroupPathByItem(row.itemString))
 end
 
@@ -436,7 +475,8 @@ end
 
 local function RowMenu(row, link)
     local s = S.ready and not Ours(row) and ItemString(link, row.itemID)
-    return s and GroupMenu(TSM_API.GetGroupPathByItem(s)) or nil
+    if not s then return nil end
+    return BankRows(GroupMenu(TSM_API.GetGroupPathByItem(s)), s)
 end
 
 -- Every item row in EasyFind: the price at its right, its group under
@@ -690,9 +730,16 @@ end
 
 local events = CreateFrame("Frame")
 
+-- Bank windows by their events: a bag addon may never show the game's frame.
+local BANK_OPENED = { BANKFRAME_OPENED = "bank", GUILDBANKFRAME_OPENED = "guild" }
+local BANK_CLOSED = { BANKFRAME_CLOSED = "bank", GUILDBANKFRAME_CLOSED = "guild" }
+
 local function WaitForTSM(tries)
     if Loaded() then
         events:RegisterEvent("AUCTION_HOUSE_CLOSED")
+        -- A client without guild banks throws on their events.
+        for event in pairs(BANK_OPENED) do pcall(events.RegisterEvent, events, event) end
+        for event in pairs(BANK_CLOSED) do pcall(events.RegisterEvent, events, event) end
         return Start()
     end
     if tries <= 0 then return Print(L["NOT_READY"]) end
@@ -705,6 +752,15 @@ events:SetScript("OnEvent", function(self, event)
         self:UnregisterEvent("PLAYER_ENTERING_WORLD")
         if not Bind() then return Print(L["NOT_READY"]) end
         return WaitForTSM(LOAD_TRIES)
+    end
+    if BANK_OPENED[event] then
+        S.bankOpen = BANK_OPENED[event]
+        return
+    end
+    -- One window's close leaves the other's open.
+    if BANK_CLOSED[event] then
+        if S.bankOpen == BANK_CLOSED[event] then S.bankOpen = false end
+        return
     end
     -- The auction house closed: TSM may hold new prices.
     Invalidate()
