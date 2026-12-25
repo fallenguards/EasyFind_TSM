@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0] - 2026-12-25
+
+- Recipe rows show what one craft's materials cost at the TSM price you pick, or at a merchant's price when that is lower, and the profit or loss when its item sells, after the auction house's 5% cut. Their tooltip lists each material's price (toggle off Craft cost on recipe rows in its settings). On retail and WoW Forever (EasyFind 5.17.0).
+- With a bank or guild bank open, right-click an item row and pick Get from the bank or Put in the bank, and TradeSkillMaster moves all of that item. Get shows when that bank holds the item, Put when your bags do.
+- With another price extension installed, such as EasyFind: Auctionator Extension or EasyFind: AuctionMaster Extension, this extension's settings page has Row prices from, where you pick whose prices the rows show (EasyFind 5.17.0).
+- When EasyFind is older than 5.17.0, one chat line at login says the newest features need the update. Everything else keeps working.
+
 ## [1.1.0] - 2026-12-09
 
 - An item's sources page lists its auctions, what they came from, and its market value.
