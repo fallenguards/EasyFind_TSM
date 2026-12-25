@@ -47,6 +47,7 @@ L["SOURCE_BAD_FMT"] = "TSM rejects that price: %s"
 L["STATUS_FMT"] = "Price source %s. %d groups, %d crafts queued."
 L["USAGE"] = "/eftsm source <TSM price string>"
 L["NEEDS_EASYFIND_FMT"] = "Needs EasyFind %s or later: update EasyFind."
+L["NEWER_EASYFIND_FMT"] = "Update EasyFind to %s or later for the newest features of %s."
 L["NOT_READY"] = "TSM's data is not available in this version, so its groups and prices are off."
 
 L["OPT_CRAFT"] = "Craft cost on recipe rows"

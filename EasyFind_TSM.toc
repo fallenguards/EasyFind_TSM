@@ -14,5 +14,6 @@
 
 Locales/enUS.lua
 Guard.lua
+Newer.lua
 TSM.lua
 Crafts.lua

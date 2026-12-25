@@ -48,16 +48,18 @@ ns.Host = { KEY = "tsm", DB = function() return db end, Coins = function(c) retu
 assert(loadfile(ROOT .. "Crafts.lua", "t", env))("EasyFind_TSM", ns)
 local Crafts = ns.Crafts
 
--- Another copy of the module: its own strings, EasyFind or client.
+-- Another copy of the module: its own strings, EasyFind, client or saved
+-- settings; with what it registered and the newer EasyFind it asked for.
 local function Fresh(over)
-    local made = {}
+    local made, newer = {}, {}
     local world = setmetatable({}, { __index = env })
     world.EasyFind = { API = { VERSION = 1, MINOR = over.minor or 21,
                                RegisterRowDecorator = function(def) made[#made + 1] = def end } }
     if over.noSchematics then world.C_TradeSkillUI = {} end
-    local space = { L = over.L or ns.L, Host = ns.Host }
+    local host = setmetatable({ DB = function() return over.db or {} end }, { __index = ns.Host })
+    local space = { L = over.L or ns.L, Host = host, NeedsNewer = function(version) newer[#newer + 1] = version end }
     assert(loadfile(ROOT .. "Crafts.lua", "t", world))("EasyFind_TSM", space)
-    return space.Crafts, made
+    return space.Crafts, made, newer
 end
 
 local pass, fail, failures = 0, 0, {}
@@ -188,21 +190,35 @@ check("shippedStrings_formatWithTheirArguments", function()
     eq(C.Subtext({ professionRecipeID = 300 }), "Mats 10, 1 without a price", "partial")
 end)
 
-check("olderEasyFind_noCraftCost", function()
-    local C, made = Fresh({ minor = 20 })
+check("olderEasyFind_noCraftCost_asksForTheNewerOne", function()
+    local C, made, newer = Fresh({ minor = 20 })
     eq(C.Available(), false, "the craft slot came in MINOR 21")
+    eq(#newer, 0, "nothing asked before the start")
     C.Start()
     eq(#made, 0, "no decorator: two price extensions would both speak")
+    eq(table.concat(newer, ","), "5.17.0", "the EasyFind with the craft slot, asked for once")
 end)
 
-check("clientWithoutSchematics_noCraftCost", function()
-    local C, made = Fresh({ noSchematics = true })
-    eq(C.Available(), false, "Classic Era, TBC and Mists have no recipe schematics")
+check("olderEasyFind_craftCostSwitchedOff_asksNothing", function()
+    local C, made, newer = Fresh({ minor = 20, db = { craftCost = false } })
     C.Start()
     eq(#made, 0, "no decorator")
+    eq(#newer, 0, "a part the player turned off is not missed")
+end)
+
+check("clientWithoutSchematics_noCraftCost_asksNothing", function()
+    for _, minor in ipairs({ 20, 21 }) do
+        local C, made, newer = Fresh({ noSchematics = true, minor = minor })
+        eq(C.Available(), false, "Classic Era, TBC and Mists have no recipe schematics")
+        C.Start()
+        eq(#made, 0, "no decorator")
+        eq(#newer, 0, "no EasyFind brings the part to this client")
+    end
 end)
 
 check("start_oneDecorator_inTheCraftSlot", function()
+    local _, made, newer = Fresh({})
+    eq(#made + #newer, 0, "nothing registered or asked at file load")
     eq(Crafts.Available(), true, "MINOR 21 and the client's schematics")
     Crafts.Start()
     eq(#decorators, 1, "one")

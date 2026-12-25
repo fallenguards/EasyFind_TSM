@@ -11,6 +11,7 @@ ignore = {
 globals = {
     "EasyFind",
     "EasyFindTSMDB",
+    "EasyFindNewerNeeded",
     "SLASH_EASYFINDTSM1",
     "EasyFindTSMDevDB",
     "SLASH_EASYFINDTSMDEV1",

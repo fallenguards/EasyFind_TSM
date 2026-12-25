@@ -140,14 +140,22 @@ function Crafts.Tooltip(row, _, tooltip)
     end
 end
 
+local function Schematics()
+    return TS ~= nil and TS.GetRecipeSchematic ~= nil
+end
+
 -- The client's schematics and the craft slot.
 function Crafts.Available()
-    return TS ~= nil and TS.GetRecipeSchematic ~= nil and (API.MINOR or 0) >= 21
+    return Schematics() and (API.MINOR or 0) >= 21
 end
 
 -- Slot "craft": with several price extensions on, EasyFind shows one's cost.
 function Crafts.Start()
-    if not Crafts.Available() then return end
+    if not Crafts.Available() then
+        -- Held back by EasyFind alone, its switch on: the login's line says so.
+        if Schematics() and Crafts.On() then ns.NeedsNewer("5.17.0") end
+        return
+    end
     API.RegisterRowDecorator({ id = Host.KEY .. "Craft", extension = Host.KEY, slot = "craft",
                                applies = Crafts.Applies, subtext = Crafts.Subtext, tooltip = Crafts.Tooltip })
 end

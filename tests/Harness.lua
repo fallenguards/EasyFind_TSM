@@ -370,6 +370,25 @@ function World:login(seconds)
     return self
 end
 
+-- A /reload: the same events, the world entered with no login.
+function World:reload(seconds)
+    self.loggedIn = true
+    self:fire("PLAYER_LOGIN")
+    self:fire("PLAYER_ENTERING_WORLD", false, true)
+    self:advance(seconds or 0)
+    return self
+end
+
+-- The names the newer EasyFind notice holds, and its lines in chat.
+function World:newer()
+    local need = rawget(self.env, "EasyFindNewerNeeded")
+    local lines = {}
+    for _, line in ipairs(self.printed) do
+        if line:find("Update EasyFind to", 1, true) then lines[#lines + 1] = line end
+    end
+    return need and need.names or {}, lines
+end
+
 function World:provider() return self.api.providers.tsm end
 function World:extension() return self.api.extensions.tsm end
 function World:decorator() return self.api.decorators[1] end
@@ -462,6 +481,7 @@ function H.load(opts)
     env.wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
     env.GetLocale = function() return "enUS" end
     env.IsLoggedIn = function() return w.loggedIn == true end
+    env.GetTime = function() return w.now end
     env.CreateFrame = function() return NewFrame(w) end
     env.SlashCmdList = {}
     env.Enum = {}

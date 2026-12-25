@@ -86,17 +86,19 @@ end
 
 function tests.noEasyFind_nothingRegistered_noError()
     local w = H.load({ api = false })
-    H.assertEq(#w.frames, 0, "no frames")
-    H.assertEq(#w.printed, 0, "nothing said")
+    H.assertEq(#w.frames, 1, "the newer EasyFind notice's frame alone")
     H.assertNil(w.env.SlashCmdList.EASYFINDTSM, "no slash command")
+    w:login(120)
+    H.assertEq(#w.printed, 0, "nothing said")
 end
 
 function tests.noTSM_nothingRegistered_nothingSaid()
     local w = H.load({ tsm = false })
     H.assertEq(Count(w.api.extensions), 0, "no extension")
     H.assertEq(Count(w.api.providers), 0, "no provider")
+    H.assertEq(#w.frames, 1, "the newer EasyFind notice's frame alone")
+    w:login(120)
     H.assertEq(#w.printed, 0, "a player without TSM hears nothing")
-    H.assertEq(#w.frames, 0, "no frames")
 end
 
 -- Guard.lua stops the files on an EasyFind older than the one it names.
