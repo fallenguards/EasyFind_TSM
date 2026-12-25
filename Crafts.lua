@@ -4,7 +4,7 @@
 local _, ns = ...
 local API = EasyFind and EasyFind.API
 local Host = ns.Host
-if not (API and API.VERSION == 1 and Host) then return end
+if ns.tooOld or not (API and API.VERSION == 1 and Host) then return end
 
 local L = ns.L
 local TS = C_TradeSkillUI

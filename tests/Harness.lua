@@ -1,7 +1,7 @@
 -- Offline harness: loads the toc's files into a sandbox with a stubbed
 -- game, a fake TSM_API and a recording EasyFind.API.
 --   local H = require("Harness")
---   local w = H.load()            -- EasyFind 1.5, TSM loaded and ready
+--   local w = H.load()            -- EasyFind's API 1.6, TSM loaded and ready
 --   w:fire("PLAYER_ENTERING_WORLD")
 local H = {}
 
@@ -36,6 +36,12 @@ function H.Toc()
         end
     end
     return fields, files
+end
+
+-- The version in the EasyFind checkout's toc, nil when none is found.
+function H.EasyFindVersion()
+    local toc = Read(H.EASYFIND_ROOT .. "/EasyFind.toc")
+    return toc and toc:match("## Version:%s*([^\r\n]+)")
 end
 
 -- EasyFind's own field lists and MINOR, read from its Core/API.lua; nil
@@ -355,8 +361,10 @@ function World:fire(event, ...)
     end
 end
 
--- Logs in: the entering-world event, then up to `seconds` of waiting.
+-- Logs in: the login and entering-world events, then up to `seconds` of waiting.
 function World:login(seconds)
+    self.loggedIn = true
+    self:fire("PLAYER_LOGIN")
     self:fire("PLAYER_ENTERING_WORLD", true, false)
     self:advance(seconds or 0)
     return self
@@ -390,7 +398,9 @@ local function NewFrame(w)
     function f:SetScript(which, fn) self.scripts[which] = fn end
     function f:RegisterEvent(e) self.events[e] = true end
     function f:UnregisterEvent(e) self.events[e] = nil end
+    function f:UnregisterAllEvents() self.events = {} end
     function f:IsEventRegistered(e) return self.events[e] == true end
+    function f:Hide() end
     w.frames[#w.frames + 1] = f
     return f
 end
@@ -431,7 +441,8 @@ function H.Kit()
     return kit
 end
 
--- opts: api = false (no EasyFind), minor (EasyFind's API MINOR, 5),
+-- opts: api = false (no EasyFind.API), minor (EasyFind's API MINOR, 6),
+-- easyfind (the version in EasyFind's toc; none: one Guard.lua cannot read),
 -- tsm = false (TradeSkillMaster not loaded), tsmData (H.TsmData() changed),
 -- strip = { names } (TSM_API functions left out), saved (EasyFindTSMDB),
 -- schematics = true (a client with recipe schematics: retail, WoW Forever).
@@ -450,6 +461,7 @@ function H.load(opts)
     end
     env.wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
     env.GetLocale = function() return "enUS" end
+    env.IsLoggedIn = function() return w.loggedIn == true end
     env.CreateFrame = function() return NewFrame(w) end
     env.SlashCmdList = {}
     env.Enum = {}
@@ -495,13 +507,20 @@ function H.load(opts)
         env.C_TradeSkillUI = { GetRecipeSchematic = function() error("no recipe") end }
     end
     local tsmLoaded = opts.tsm ~= false
-    env.C_AddOns = { IsAddOnLoaded = function(name) return name == "TradeSkillMaster" and tsmLoaded end }
+    local title = H.Toc().Title
+    env.C_AddOns = {
+        IsAddOnLoaded = function(name) return name == "TradeSkillMaster" and tsmLoaded end,
+        GetAddOnMetadata = function(addon, field)
+            if addon == "EasyFind" and field == "Version" then return opts.easyfind end
+            if addon == H.ADDON and field == "Title" then return title end
+        end,
+    }
     if tsmLoaded then
         env.TSM_API = FakeTSM(tsm)
         for _, name in ipairs(opts.strip or {}) do env.TSM_API[name] = nil end
     end
     if opts.api ~= false then
-        env.EasyFind = { API = NewAPI(w, opts.minor or 5, H.EasyFindApi()) }
+        env.EasyFind = { API = NewAPI(w, opts.minor or 6, H.EasyFindApi()) }
     else
         w.api = { extensions = {}, providers = {}, decorators = {}, bad = {} }
     end

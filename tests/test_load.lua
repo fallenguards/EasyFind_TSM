@@ -1,5 +1,5 @@
 -- The addon loaded offline: with EasyFind and TradeSkillMaster, without
--- either, on an older EasyFind, and while TSM's data is still loading.
+-- either, on an EasyFind too old, and while TSM's data is still loading.
 local H = require("Harness")
 local tests = {}
 
@@ -34,7 +34,7 @@ end
 function tests.easyFindApi_isFoundForTheFieldChecks()
     local api = H.EasyFindApi()
     H.assertTrue(api ~= nil, "EasyFind's Core/API.lua at " .. H.EASYFIND_ROOT .. " (set EASYFIND_ROOT)")
-    H.assertTrue(api.minor and api.minor >= 4, "EasyFind's API MINOR holds RegisterRowDecorator: " .. tostring(api.minor))
+    H.assertTrue(api.minor and api.minor >= 6, "EasyFind's API MINOR holds a decorator's browse: " .. tostring(api.minor))
     H.assertEq(api.decorator.text, "function", "a decorator's text")
     H.assertEq(api.provider.browse, "function", "a provider's browse")
 end
@@ -99,11 +99,38 @@ function tests.noTSM_nothingRegistered_nothingSaid()
     H.assertEq(#w.frames, 0, "no frames")
 end
 
+-- Guard.lua stops the files on an EasyFind older than the one it names.
 function tests.olderEasyFind_saysToUpdate_registersNothing()
-    local w = H.load({ minor = 3 })
+    local w = H.load({ easyfind = "4.1.0" })
+    H.assertEq(#w.printed, 0, "nothing before the login")
+    H.assertEq(#w.frames, 1, "the guard's wait for the login alone")
+    w:login(120)
+    H.assertEq(#w.printed, 1, "one line")
+    H.assertEq(w.printed[1], "|cff66ccffEasyFind [TSM]:|r Needs EasyFind 4.2.0 or later: update EasyFind.")
     H.assertEq(Count(w.api.extensions), 0, "no extension")
-    H.assertTrue(Printed(w, "newer EasyFind"), "says EasyFind needs an update")
-    H.assertEq(#w.frames, 0, "no frames")
+    H.assertEq(Count(w.api.providers), 0, "no provider")
+    H.assertEq(#w.api.decorators, 0, "no row prices")
+    H.assertNil(w.env.SlashCmdList.EASYFINDTSM, "no slash command")
+    H.assertNil(w.ns.Host, "nothing for Crafts.lua to start from")
+end
+
+-- EasyFind before 4.0.0 has no API table.
+function tests.easyFindWithoutAnApi_saysToUpdate()
+    local w = H.load({ api = false, easyfind = "3.4.4" }):login()
+    H.assertEq(#w.printed, 1, "one line")
+    H.assertTrue(Printed(w, "Needs EasyFind 4.2.0 or later"), "says which EasyFind")
+end
+
+-- The EasyFind the suite runs against (in CI also the release Guard.lua
+-- names), by its toc's version and its API's MINOR.
+function tests.theEasyFindCheckedOut_runsTheExtension()
+    local version, api = H.EasyFindVersion(), H.EasyFindApi()
+    H.assertTrue(version ~= nil, "EasyFind.toc at " .. H.EASYFIND_ROOT)
+    local w = H.load({ easyfind = version, minor = api.minor }):login()
+    H.assertEq(#w.printed, 0, "EasyFind " .. version .. ": nothing said")
+    H.assertTrue(w:extension() ~= nil and w:provider() ~= nil, "EasyFind " .. version .. ": registered")
+    H.assertEq(#w.api.decorators, 1, "row prices")
+    H.assertEq(table.concat(w.api.bad, "; "), "", "every field one that EasyFind knows, of its type")
 end
 
 function tests.tsmLacksAFunction_saysSo_staysOff()

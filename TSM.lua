@@ -2,7 +2,7 @@
 -- through TSM_API; nothing of TSM's is written or copied.
 local _, ns = ...
 local API = EasyFind and EasyFind.API
-if not (API and API.VERSION == 1) then return end
+if ns.tooOld or not (API and API.VERSION == 1) then return end
 
 local L = ns.L
 local sformat, tonumber, tsort = string.format, tonumber, table.sort
@@ -14,8 +14,6 @@ end
 -- Loaded beside TradeSkillMaster (OptionalDeps), nothing without it.
 local IsAddOnLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
 if not (IsAddOnLoaded and IsAddOnLoaded("TradeSkillMaster")) then return end
--- Prices on EasyFind's own item rows (RegisterRowDecorator) came in MINOR 4.
-if (API.MINOR or 0) < 4 then return Print(L["NEEDS_EASYFIND"]) end
 local KEY = "tsm"
 local CATEGORY = L["CATEGORY"]
 local TAG = "EasyFind_TSM"              -- our name in TSM's callback registries
