@@ -681,6 +681,14 @@ API.RegisterExtension({
             below = box
         end
     end,
+    resetSettings = function()
+        local db = DB()
+        db.source, db.prices, db.queue, db.craftCost = nil, nil, nil, nil
+        if not S.ready then return end
+        SetSourceLabel()
+        Invalidate()
+        Refresh()
+    end,
 })
 
 API.RegisterSearchProvider({

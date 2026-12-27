@@ -67,6 +67,25 @@ function tests.settingsPage_builds()
     H.assertEq(table.concat(kinds, ","), "title,choice,checkbox,checkbox", "title, source, two switches")
 end
 
+-- Reset to default on its page: every control back where a new install has it.
+function tests.resetToDefault_putsEverySettingBack()
+    local w = H.load():login()
+    local kit = H.Kit()
+    w:extension().settings({}, kit)
+    local source, prices, queue = kit.made[2], kit.made[3], kit.made[4]
+    source.set("dbminbuyout")
+    prices.set(false)
+    queue.set(false)
+    H.assertEq(source.get(), "dbminbuyout")
+    H.assertEq(prices.get(), false)
+    w:extension().resetSettings()
+    H.assertEq(source.get(), source.default, "the price source")
+    H.assertEq(prices.get(), true, "prices on rows")
+    H.assertEq(queue.get(), true, "the queue's rows")
+    H.assertEq(next(w.env.EasyFindTSMDB), nil, "nothing left saved")
+    H.assertEq(table.concat(w.api.bad, "; "), "", "a field EasyFind knows")
+end
+
 -- With another price extension on, EasyFind's pick of whose price the rows
 -- show sits on the page too, among the dropdowns.
 function tests.settingsPage_carriesThePricePick_whenEasyFindOffersIt()
