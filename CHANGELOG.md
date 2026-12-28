@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.2.1] - 2026-12-28
+
+- "Reset to default" on the settings page now puts the page's settings back. The button was greyed out before.
+
 ## [1.2.0] - 2026-12-25
 
 - Recipe rows show what one craft's materials cost at the TSM price you pick, or at a merchant's price when that is lower, and the profit or loss when its item sells, after the auction house's 5% cut. Their tooltip lists each material's price (toggle off "Craft cost on recipe rows" in its settings). On retail and WoW Forever (EasyFind 5.17.0).
