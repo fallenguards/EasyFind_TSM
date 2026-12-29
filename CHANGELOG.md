@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.3.0] - 2026-12-29
+
+- @profit lists your own recipes that sell for more than their materials cost at TradeSkillMaster's prices, the biggest gain first. It needs EasyFind 5.17.0 or later.
+
 ## [1.2.1] - 2026-12-28
 
 - "Reset to default" on the settings page now puts the page's settings back. The button was greyed out before.
