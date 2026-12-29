@@ -140,6 +140,18 @@ function Crafts.Tooltip(row, _, tooltip)
     end
 end
 
+-- One craft's gain after the cut, nil while a reagent or the made item has no price.
+function Crafts.Profit(row)
+    local c = Crafts.Cost(row.professionRecipeID)
+    if c and c.missing == 0 and c.made then return c.made - c.total end
+    return nil
+end
+
+-- @profit's list with nothing typed: the character's own recipes that gain.
+function Crafts.Profitable(row)
+    return not row.otherProfession and (Crafts.Profit(row) or 0) > 0
+end
+
 local function Schematics()
     return TS ~= nil and TS.GetRecipeSchematic ~= nil
 end
@@ -158,4 +170,7 @@ function Crafts.Start()
     end
     API.RegisterRowDecorator({ id = Host.KEY .. "Craft", extension = Host.KEY, slot = "craft",
                                applies = Crafts.Applies, subtext = Crafts.Subtext, tooltip = Crafts.Tooltip })
+    -- @profit: the recipes that gain, the most first.
+    API.RegisterRowDecorator({ id = "profit", extension = Host.KEY, label = L["PROFIT_LABEL"], aliases = { "profit" },
+                               applies = Crafts.Applies, browse = Crafts.Profitable, sortKey = Crafts.Profit })
 end

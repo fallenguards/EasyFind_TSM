@@ -197,8 +197,9 @@ end
 -- EasyFind's craft slot (MINOR 21): the decorator and its switch come together.
 function tests.craftCost_decoratorAndSwitch_whereRecipeRowsCarryIt()
     local w = H.load({ minor = 21, schematics = true }):login()
-    H.assertEq(#w.api.decorators, 2, "the price and the craft cost")
+    H.assertEq(#w.api.decorators, 3, "the price, the craft cost and the @profit list")
     local craft = w.api.decorators[2]
+    H.assertTrue(w.api.decorators[3].id == "profit" and w.api.decorators[3].extension == "tsm", "@profit, under the extension")
     H.assertTrue(craft.slot == "craft" and craft.extension == "tsm", "the craft slot, under the extension")
     H.assertEq(table.concat(w.api.bad, "; "), "", "every field one EasyFind knows, of its type")
     local kit = H.Kit()

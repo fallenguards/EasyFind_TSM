@@ -53,6 +53,7 @@ L["NOT_READY"] = "TSM's data is not available in this version, so its groups and
 L["OPT_CRAFT"] = "Craft cost on recipe rows"
 L["CRAFT_MATS_FMT"] = "Mats %s"
 L["CRAFT_PROFIT_FMT"] = "Mats %s, profit %s"
+L["PROFIT_LABEL"] = "Profitable crafts"
 L["CRAFT_LOSS_FMT"] = "Mats %s, loss %s"
 L["CRAFT_PARTIAL_FMT"] = "Mats %s, %d without a price"
 L["CRAFT_TOOLTIP_TITLE"] = "TSM: one craft"
