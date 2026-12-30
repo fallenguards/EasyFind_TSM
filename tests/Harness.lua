@@ -289,6 +289,13 @@ local function NewAPI(w, minor, fields)
     function API.RefreshRowDecorations() rec.decorRefreshes = rec.decorRefreshes + 1 end
     function API.RefreshSearchProvider(key) rec.refreshes = rec.refreshes + 1 rec.refreshedKey = key end
     function API.ShowScope(key, text) rec.scopes[#rec.scopes + 1] = { key = key, text = text } end
+    rec.pages = {}
+    if minor >= 14 then
+        function API.ShowRows(key, title, rows, parentKey)
+            rec.pages[#rec.pages + 1] = { key = key, title = title, rows = rows, parentKey = parentKey }
+            return true
+        end
+    end
     -- Notes' linked checklists: one note per (id, key), its entries as synced.
     rec.notes, rec.opened = {}, {}
     function API.LinkChecklists(id, handlers) rec.checklists = { id = id, handlers = handlers } end

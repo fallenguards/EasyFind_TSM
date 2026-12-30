@@ -22,6 +22,38 @@ local function BagRow(itemID, link)
     return { name = "bag item", itemID = itemID, category = "Bag", bagItemLink = link }
 end
 
+-- ==== what you have of a group ==============================================
+
+function tests.group_altClick_listsWhatYouHaveByWorth()
+    local w = H.load({ minor = 25 }):login()
+    local p, mats = w:provider(), w:row("Mats")
+    H.assertEq(p.hint(mats).alt, "What you have of it")
+    w.keys.alt = true
+    p.select(mats)
+    w.keys.alt = false
+    local page = w.api.pages[1]
+    H.assertEq(page.parentKey, "tsm", "stepping back lands in @tsm")
+    H.assertEq(Names(page.rows), "Linen Cloth, Copper Ore", "none of the wool: left out")
+    H.assertEq(page.rows[1].itemID, 2589)
+    H.assertEq(page.rows[1].worth, 32 * 120, "bags, bank and other characters")
+    H.assertEq(page.rows[2].worth, 4 * 45)
+    H.assertTrue(page.title:find("Mats", 1, true) ~= nil, "the group in the pill")
+    H.assertEq(#w.api.scopes, 0, "not the group's plain list")
+    p.menu(mats)[1].onClick()
+    H.assertEq(#w.api.pages, 2, "the menu's entry too")
+    p.select(w:row("Gear"))
+    H.assertEq(#w.api.scopes, 1, "a plain click lists the group")
+    p.menu(w:row("Gear"))[1].onClick()
+    H.assertEq(#w.api.pages, 2, "nothing of it: no empty page")
+end
+
+function tests.group_beforeMinor14_noPageOffered()
+    local w = H.load({ minor = 11 }):login()
+    local p, mats = w:provider(), w:row("Mats")
+    H.assertNil(p.hint(mats).alt)
+    H.assertNil(p.menu(mats))
+end
+
 -- ==== rows ==================================================================
 
 function tests.rows_groupsThenQueueThenItems_eachByName()
@@ -136,7 +168,7 @@ end
 function tests.hints_sayWhatEachClickDoes()
     local w = H.load():login()
     local p = w:provider()
-    H.assertEq(p.hint(w:row("Mats")), "List its items")
+    H.assertEq(p.hint(w:row("Mats")).click, "List its items")
     local h = p.hint(w:row("Linen Cloth"))
     H.assertEq(h.click, "Link in chat")
     H.assertEq(h.ctrl, "Try on")

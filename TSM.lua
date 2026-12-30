@@ -331,6 +331,40 @@ local function Refresh()
     end)
 end
 
+-- A group's page of what your characters hold of it (bags, banks and mail,
+-- as TSM last saw them), the highest total first, unpriced ones last.
+local function HeldRows(path)
+    local items = TSM_API.GetGroupItems(path, true, {})
+    local out, sum = {}, 0
+    for i = 1, #items do
+        local s = items[i]
+        local mine, alts = TSM_API.GetPlayerTotals(s)
+        local count = (mine or 0) + (alts or 0)
+        if count > 0 then
+            local price = Price(s)
+            local worth = price and price * count or 0
+            sum = sum + worth
+            out[#out + 1] = { name = ItemName(s), kind = "held", itemString = s, itemID = ItemID(s), icon = ItemIcon(s),
+                              groupPath = path, worth = worth,
+                              searchCommandDesc = price and sformat(L["HELD_FMT"], count, TSM_API.FormatMoneyString(worth))
+                                  or sformat(L["HELD_UNPRICED_FMT"], count) }
+        end
+    end
+    tsort(out, function(a, b)
+        if a.worth ~= b.worth then return a.worth > b.worth end
+        return a.name < b.name
+    end)
+    return out, sum
+end
+
+-- The page's pill holds the total. An empty group says so in chat.
+local function ShowHeld(path)
+    local rows, sum = HeldRows(path)
+    local name = LeafName(path)
+    if #rows == 0 then return Print(sformat(L["HELD_NONE_FMT"], name)) end
+    API.ShowRows(KEY, sum > 0 and sformat(L["HELD_TITLE_FMT"], name, TSM_API.FormatMoneyString(sum)) or name, rows, KEY)
+end
+
 local function ShowGroup(path)
     API.ShowScope(KEY, LeafName(path))
 end
@@ -351,11 +385,14 @@ local function InsertChatLink(link)
     if open then open(link) end
 end
 
--- A group lists its items; the shopping list opens in Notes; an item
--- links in chat, Ctrl tries it on, Alt lists its group.
+-- A group lists its items, Alt what you hold of them; the shopping list
+-- opens in Notes; an item links in chat, Ctrl tries it on, Alt lists its group.
 local function Select(row)
     if not S.ready then return end
-    if row.kind == "group" then return ShowGroup(row.groupPath) end
+    if row.kind == "group" then
+        if IsAltKeyDown() and API.ShowRows then return ShowHeld(row.groupPath) end
+        return ShowGroup(row.groupPath)
+    end
     if row.kind == "list" then return OpenList() end
     local link = TSM_API.GetItemLink(row.itemString)
     if IsControlKeyDown() then return DressUpItemLink(link) end
@@ -368,7 +405,7 @@ local function Select(row)
 end
 
 local function Hint(row)
-    if row.kind == "group" then return L["HINT_LIST_ITEMS"] end
+    if row.kind == "group" then return { click = L["HINT_LIST_ITEMS"], alt = API.ShowRows and L["HINT_HELD"] or nil } end
     if row.kind == "list" then return L["HINT_OPEN_LIST"] end
     local path = row.groupPath or (S.ready and TSM_API.GetGroupPathByItem(row.itemString))
     return { click = L["HINT_LINK"], ctrl = L["HINT_DRESS"], alt = path and L["HINT_GROUP"] or nil }
@@ -435,7 +472,10 @@ end
 
 local function Menu(row)
     if not S.ready then return nil end
-    if row.kind == "item" then return BankRows(nil, row.itemString) end
+    if row.kind == "item" or row.kind == "held" then return BankRows(nil, row.itemString) end
+    if row.kind == "group" and API.ShowRows then
+        return { { kind = "action", label = L["MENU_HELD"], onClick = function() ShowHeld(row.groupPath) end } }
+    end
     if row.kind ~= "queue" then return nil end
     return GroupMenu(TSM_API.GetGroupPathByItem(row.itemString))
 end
