@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.4.0] - 2026-12-31
+
+- Alt-click a TSM group to list what your characters have of it in their bags, banks and mail, with what each item is worth and the total beside the group's name, the most valuable first. "Show what you have of it" on the group's right-click menu does the same. It needs EasyFind 5.8.0 or later.
+
 ## [1.3.0] - 2026-12-29
 
 - @profit lists your own recipes that sell for more than their materials cost at TradeSkillMaster's prices, the biggest gain first. It needs EasyFind 5.17.0 or later.

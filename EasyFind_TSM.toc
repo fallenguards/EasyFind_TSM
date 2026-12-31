@@ -2,7 +2,8 @@
 ## Title: EasyFind [TSM]
 ## Notes: TradeSkillMaster's groups, prices and crafting queue in EasyFind's search bar: type @tsm for your groups; every item shows its TSM price. Requires TradeSkillMaster.
 ## Author: justawower
-## Version: 1.3.0
+## Version: 1.4.0
+## X-EasyFind-News: 1.4.0 Alt-click a group to see what your characters have of it and what it is worth
 ## X-Curse-Project-ID: 1815189
 ## IconTexture: Interface\AddOns\EasyFind\textures\SpyglassMinimap
 ## Group: EasyFind

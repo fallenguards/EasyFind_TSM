@@ -20,6 +20,7 @@ Retail, WoW Forever, Mists Classic, TBC Anniversary and Classic Era.
 - Your crafting queue in the search (type `craft`), each craft with the number queued and its materials, what you have against what you need.
 - The queue's materials as a shopping list in the Notes extension, ticked off as your bags fill. Notes' shopping lists show TSM prices, and Ctrl+click a line at TSM's auction window to search it there.
 - Click a group to list its items. Click an item to link it in chat, Ctrl+click to try it on, Alt+click to list its group. Right-click any item in one of your TSM groups and pick Show its TSM group.
+- Alt-click a group to list what your characters have of it, with what each item is worth and the total (EasyFind 5.8.0 or later).
 - Pick the price on the extension's page under Options > Extensions, or type `/eftsm source` and any TSM custom price. The page also has the Craft cost on recipe rows switch and, with another price extension installed, Row prices from, where you pick whose prices the rows show.
 - Switches in EasyFind's filter menu, under Extensions > TSM: prices on item rows, crafting queue rows.
 
